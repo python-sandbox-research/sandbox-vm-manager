@@ -1,0 +1,107 @@
+name: sandbox-vm-manager
+
+x-build: &build
+  image: ${APP_IMAGE:?}
+  profiles: [tools]
+  working_dir: /workspace
+  init: true
+  volumes:
+    - ./Cargo.toml:/workspace/Cargo.toml:ro
+    - ./Cargo.lock:/workspace/Cargo.lock:ro
+    - ./controller:/workspace/controller:ro
+    - ./launcher:/workspace/launcher:ro
+    - registry:/usr/local/cargo/registry
+    - target:/target
+  environment:
+    CARGO_TARGET_DIR: /target
+
+x-runtime: &runtime
+  image: ${DEBIAN_IMAGE:?}
+  init: true
+  read_only: true
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-queues: &queues
+  AMQP_URL: ${VM_AMQP_URL:-amqp://manager:${LOCAL_BROKER_PASSWORD:-}@rabbitmq:5672/%2f}
+  VM_REQUEST_QUEUE: ${VM_REQUEST_QUEUE:-vm.execution.requested.v1}
+  VM_RESULT_QUEUE: ${VM_RESULT_QUEUE:-vm.execution.finished.v1}
+
+services:
+  compiler:
+    <<: *build
+
+  binaries:
+    extends:
+      service: compiler
+    volumes:
+      - vm-data:/vm
+      - services:/services
+      - state:/state
+    command:
+      - sh
+      - -ec
+      - |
+        cargo build --locked --workspace --bins
+        install -s -D -m 755 /target/debug/vm-launcher /vm/bin/vm-launcher
+        install -s -m 755 /target/debug/vm-controller /target/debug/vm-migrate /services/
+        chown 10001:10001 /state
+
+  migrate:
+    <<: *runtime
+    network_mode: none
+    command: ["/opt/sandbox/vm-migrate"]
+    volumes:
+      - services:/opt/sandbox:ro
+      - state:/state
+
+  controller:
+    <<: *runtime
+    networks: [broker]
+    command: ["/opt/sandbox/vm-controller"]
+    restart: unless-stopped
+    environment: *queues
+    volumes:
+      - services:/opt/sandbox:ro
+      - state:/state
+      - launcher:/run/launcher:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  test-controller:
+    extends:
+      service: compiler
+    networks: [broker, default]
+    volumes:
+      - launcher:/run/launcher:ro
+    environment:
+      <<: *queues
+    command: ["cargo", "test", "--workspace", "--locked", "--", "--include-ignored"]
+
+  firecracker:
+    profiles: [tools]
+    image: ${FIRECRACKER_IMAGE:?Set FIRECRACKER_IMAGE in .env}
+    devices:
+      - /dev/kvm:/dev/kvm
+    volumes:
+      - vm-data:/vm:ro
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  broker:
+
+volumes:
+  state:
+  launcher:
+    external: true
+    name: ${VM_DATA_VOLUME:?}-launcher
+  registry:
+  target:
+  services:
+  vm-data:
+    external: true
+    name: ${VM_DATA_VOLUME:?Set VM_DATA_VOLUME in .env}

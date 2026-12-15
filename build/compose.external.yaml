@@ -1,0 +1,4 @@
+networks:
+  broker:
+    external: true
+    name: ${BROKER_NETWORK:?}

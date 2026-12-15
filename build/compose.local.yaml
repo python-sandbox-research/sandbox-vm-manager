@@ -1,0 +1,24 @@
+services:
+  controller:
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+  rabbitmq:
+    image: ${RABBITMQ_IMAGE:?}
+    hostname: rabbitmq
+    networks: [broker]
+    environment:
+      RABBITMQ_DEFAULT_USER: manager
+      RABBITMQ_DEFAULT_PASS: ${LOCAL_BROKER_PASSWORD:?}
+    volumes:
+      - broker-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "su-exec", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+networks:
+  broker:
+    internal: true
+volumes:
+  broker-data:

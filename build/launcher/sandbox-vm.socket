@@ -1,0 +1,8 @@
+[Socket]
+ListenStream=@SOCKET_DIR@/control.sock
+SocketMode=0660
+ExecStartPost=/usr/bin/chgrp 10001 @SOCKET_DIR@/control.sock
+Accept=yes
+MaxConnections=1
+RemoveOnStop=yes
+TriggerLimitIntervalSec=0
