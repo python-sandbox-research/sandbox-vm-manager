@@ -23,6 +23,18 @@ x-runtime: &runtime
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
 
+x-postgres: &postgres
+  image: ${VM_POSTGRES_IMAGE:?}
+  environment:
+    POSTGRES_DB: vm_manager
+    POSTGRES_PASSWORD: ${VM_POSTGRES_ADMIN_PASSWORD:-}
+    VM_POSTGRES_PASSWORD: ${VM_POSTGRES_PASSWORD:-}
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "vm_manager"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
 x-queues: &queues
   AMQP_URL: ${VM_AMQP_URL:-amqp://manager:${LOCAL_BROKER_PASSWORD:-}@rabbitmq:5672/%2f}
   VM_REQUEST_QUEUE: ${VM_REQUEST_QUEUE:-vm.execution.requested.v1}
@@ -38,7 +50,6 @@ services:
     volumes:
       - vm-data:/vm
       - services:/services
-      - state:/state
     command:
       - sh
       - -ec
@@ -46,38 +57,63 @@ services:
         cargo build --locked --workspace --bins
         install -s -D -m 755 /target/debug/vm-launcher /vm/bin/vm-launcher
         install -s -m 755 /target/debug/vm-controller /target/debug/vm-migrate /services/
-        chown 10001:10001 /state
+
+  postgres:
+    <<: *postgres
+    networks: [journal]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./build/postgres/init.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
 
   migrate:
     <<: *runtime
-    network_mode: none
+    networks: [journal]
     command: ["/opt/sandbox/vm-migrate"]
+    environment:
+      VM_DATABASE_URL: postgres://postgres:${VM_POSTGRES_ADMIN_PASSWORD:-}@postgres/vm_manager
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
       - services:/opt/sandbox:ro
-      - state:/state
 
   controller:
     <<: *runtime
-    networks: [broker]
+    networks: [broker, journal]
     command: ["/opt/sandbox/vm-controller"]
     restart: unless-stopped
-    environment: *queues
+    environment:
+      <<: *queues
+      VM_DATABASE_URL: postgres://vm_controller:${VM_POSTGRES_PASSWORD:-}@postgres/vm_manager
     volumes:
       - services:/opt/sandbox:ro
-      - state:/state
       - launcher:/run/launcher:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
 
+  test-postgres:
+    <<: *postgres
+    profiles: [tools]
+    networks: [test-journal]
+    tmpfs:
+      - /var/lib/postgresql
+    volumes:
+      - ./build/postgres/init.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+      - ./controller/migrations/attempts.sql:/docker-entrypoint-initdb.d/02-attempts.sql:ro
+
   test-controller:
     extends:
       service: compiler
-    networks: [broker, default]
+    networks: [broker, test-journal, default]
+    depends_on:
+      test-postgres:
+        condition: service_healthy
     volumes:
       - launcher:/run/launcher:ro
     environment:
       <<: *queues
+      VM_DATABASE_URL: postgres://vm_controller:${VM_POSTGRES_PASSWORD:-}@test-postgres/vm_manager
     command: ["cargo", "test", "--workspace", "--locked", "--", "--include-ignored"]
 
   firecracker:
@@ -93,9 +129,13 @@ services:
 
 networks:
   broker:
+  journal:
+    internal: true
+  test-journal:
+    internal: true
 
 volumes:
-  state:
+  postgres-data:
   launcher:
     external: true
     name: ${VM_DATA_VOLUME:?}-launcher
