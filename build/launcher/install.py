@@ -35,11 +35,16 @@ def install(admin: tuple[str, ...]) -> None:
         "/usr/local/bin/jailer",
         "/vm/bin/",
     )
-    paths = {"@VM_DIR@": volume_path(data), "@SOCKET_DIR@": volume_path(channel)}
+    settings = {
+        "@VM_DIR@": volume_path(data),
+        "@SOCKET_DIR@": volume_path(channel),
+        "@JAILER_MAX_FDS@": str(config.jailer_max_fds),
+        "@JAILER_MAX_FILE_SIZE_BYTES@": str(config.jailer_max_file_size_bytes),
+    }
     for unit in ("sandbox-vm@.service", "sandbox-vm.socket"):
         text = Path(__file__).with_name(unit).read_text()
-        for key, path in paths.items():
-            text = text.replace(key, path)
+        for key, value in settings.items():
+            text = text.replace(key, value)
         run(*admin, "tee", f"/run/systemd/system/{unit}", input_text=text, capture=True)
     run(*admin, "systemctl", "daemon-reload")
     run(*admin, "systemctl", "restart", "sandbox-vm.socket")

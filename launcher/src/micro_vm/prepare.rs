@@ -1,13 +1,13 @@
-use crate::Error;
+use crate::{Error, runtime::RuntimeProfile};
 use std::path::Path;
 use tokio::fs;
 
-pub async fn prepare(root: &Path, version: &str) -> Result<(), Error> {
-    let path = format!("/vm/profiles/{}/{version}", std::env::consts::ARCH);
-    let profile = fs::read_to_string(path).await?;
-    let mut paths = profile.lines();
-    for file in ["vmlinux", "rootfs.ext4"] {
-        let path = Path::new(paths.next().ok_or("Incomplete VM profile")?);
+pub async fn prepare(root: &Path, profile: &RuntimeProfile) -> Result<(), Error> {
+    for (file, source) in [
+        ("vmlinux", &profile.kernel),
+        ("rootfs.ext4", &profile.rootfs),
+    ] {
+        let path = Path::new(source);
         if !path.starts_with("/vm/artifacts")
             || path.file_name() != Some(file.as_ref())
             || fs::canonicalize(path).await? != path

@@ -12,14 +12,17 @@ pub struct Request {
 }
 
 impl Request {
-    pub fn supported(&self) -> bool {
-        self.language == "python"
-            && matches!(
-                self.version.as_str(),
-                "3.11" | "3.12" | "3.13" | "3.14" | "3.15"
-            )
-            && !self.code.trim().is_empty()
-            && self.code.len() <= 65536
-            && !self.code.contains('\0')
+    pub fn valid_runtime(&self) -> bool {
+        [&self.language, &self.version].into_iter().all(|field| {
+            field.len() <= 255
+                && field.starts_with(|c: char| c.is_ascii_alphanumeric())
+                && field
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"-_.+".contains(&b))
+        })
+    }
+
+    pub fn valid_source(&self) -> bool {
+        !self.code.trim().is_empty() && self.code.len() <= 65536 && !self.code.contains('\0')
     }
 }

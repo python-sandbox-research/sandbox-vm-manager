@@ -1,6 +1,7 @@
 from guest.vm.config.config import Config
 from guest.vm.config.kernel_config import KernelConfig
 from guest.vm.config.python_image import PythonImage
+from guest.vm.config.read_limit import read_limit
 from guest.vm.config.read_setting import read_setting
 from guest.vm.constants import COMPOSE, PYTHON_VERSIONS
 from guest.vm.docker.run import run
@@ -16,6 +17,10 @@ def load_config() -> Config:
         firecracker_image=read_setting(environment, "FIRECRACKER_IMAGE"),
         firecracker_version=read_setting(environment, "FIRECRACKER_VERSION"),
         vm_data_volume=read_setting(environment, "VM_DATA_VOLUME"),
+        jailer_max_fds=read_limit(environment, "JAILER_MAX_FDS"),
+        jailer_max_file_size_bytes=read_limit(
+            environment, "JAILER_MAX_FILE_SIZE_BYTES"
+        ),
         kernel=KernelConfig(
             version=read_setting(environment, "KERNEL_VERSION"),
             image=read_setting(environment, "KERNEL_IMAGE"),

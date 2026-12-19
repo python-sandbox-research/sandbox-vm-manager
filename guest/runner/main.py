@@ -13,8 +13,8 @@ def main() -> None:
         with channel.makefile("rb") as reader:
             request = json.loads(reader.readline(256 * 1024))
         version = f"{sys.version_info.major}.{sys.version_info.minor}"
-        if request["version"] != version:
-            raise ValueError("Guest Python version mismatch")
+        if request["language"] != "python" or request["version"] != version:
+            raise ValueError("Guest runtime mismatch")
         script = Path("/run/main.py")
         script.write_text(request["code"], encoding="utf-8")
         script.chmod(0o444)

@@ -12,5 +12,7 @@ class Config:
     firecracker_image: str
     firecracker_version: str
     vm_data_volume: str
+    jailer_max_fds: int
+    jailer_max_file_size_bytes: int
     kernel: KernelConfig
     python_images: Mapping[PythonMinor, PythonImage]

@@ -1,6 +1,8 @@
 [Service]
 Type=exec
 ExecStart=/vm/bin/vm-launcher
+Environment=JAILER_MAX_FDS=@JAILER_MAX_FDS@
+Environment=JAILER_MAX_FILE_SIZE_BYTES=@JAILER_MAX_FILE_SIZE_BYTES@
 StandardInput=socket
 StandardOutput=journal
 StandardError=journal

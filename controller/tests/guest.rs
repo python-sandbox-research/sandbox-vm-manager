@@ -26,26 +26,30 @@ async fn execute_through_rabbitmq_and_replay_a_finished_attempt() -> Result<(), 
     let channel = connection.create_channel().await?;
     let broker = Broker::connect(settings).await?;
     let test = async {
-        for (version, code, status) in [
+        for (language, version, code, status) in [
             (
+                "python",
                 "3.13",
                 "import os,uuid,pathlib\nassert os.geteuid()==65534\nassert os.listdir('/sys/class/net')==['lo']\nassert os.statvfs('/').f_flag & os.ST_RDONLY\npathlib.Path('/tmp/previous').touch(exist_ok=False)\nprint(6*7,uuid.uuid4())",
                 0,
             ),
             (
+                "python",
                 "3.13",
                 "import pathlib,sys\nassert not pathlib.Path('/tmp/previous').exists()\nsys.exit(7)",
                 7,
             ),
-            ("3.15", "import time; time.sleep(20)", 124),
-            ("3.11", "print('x'*100000)", 125),
-            ("invalid", "print(42)", 126),
+            ("python", "3.15", "import time; time.sleep(20)", 124),
+            ("python", "3.11", "print('x'*100000)", 125),
+            ("python", "invalid", "print(42)", 126),
+            ("uninstalled", "3.13", "print(42)", 126),
+            ("uninstalled", "22", "print(42)", 126),
         ] {
             let attempt = Uuid::new_v4();
             let id = Uuid::new_v4();
             let payload = serde_json::to_vec(&json!({
                 "execution_id":id, "attempt_id":attempt, "version":version,
-                "language":"python", "code":code
+                "language":language, "code":code
             }))?;
             let mut first = None;
             for _ in 0..2 {
@@ -84,6 +88,8 @@ async fn execute_through_rabbitmq_and_replay_a_finished_attempt() -> Result<(), 
                 assert_eq!(output["exit_code"], status, "{output}");
                 if status == 0 {
                     assert!(output["stdout"].as_str().unwrap().starts_with("42 "));
+                } else if status == 126 {
+                    assert_eq!(output["stderr"], "Unsupported runtime");
                 }
                 if let Some(original) = first {
                     assert_eq!(original, output);

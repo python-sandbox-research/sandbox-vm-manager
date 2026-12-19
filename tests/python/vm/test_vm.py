@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from build.rootfs.fingerprint import GUEST_SOURCES, fingerprint
 from guest.vm.artifacts.prepare_artifact import prepare_artifact
+from guest.vm.artifacts.publish_profile import publish_profile
 from guest.vm.checks.check_guest import check_guest
 from guest.vm.config.kernel_config import KernelConfig
 from guest.vm.config.python_image import PythonImage
@@ -33,6 +34,35 @@ class GuestTests(unittest.TestCase):
     )
     kernel: ClassVar[Artifact] = Artifact("sha256:" + "a" * 64, Architecture.AARCH64)
     rootfs: ClassVar[Artifact] = Artifact("sha256:" + "b" * 64, Architecture.AARCH64)
+
+    def test_profile_is_scoped_by_architecture_language_and_version(self) -> None:
+        with patch(
+            "guest.vm.artifacts.publish_profile.run", return_value="stage"
+        ) as run:
+            publish_profile("store", "lua", "5.4.7", self.kernel, self.rootfs)
+            run.assert_any_call(
+                "docker",
+                "exec",
+                "store",
+                "mv",
+                "-T",
+                "stage",
+                "/vm/profiles/aarch64/lua/5.4.7",
+            )
+
+    def test_invalid_runtime_identifiers_are_rejected_before_publication(self) -> None:
+        with patch("guest.vm.artifacts.publish_profile.run") as run:
+            for language, version in [
+                ("", "22"),
+                ("..", "22"),
+                ("lua", "a/b"),
+                ("lua", "v" * 256),
+            ]:
+                with self.assertRaises(ValueError):
+                    publish_profile(
+                        "store", language, version, self.kernel, self.rootfs
+                    )
+            run.assert_not_called()
 
     def test_fingerprint_tracks_sources_and_python_version(self) -> None:
         with TemporaryDirectory() as directory:

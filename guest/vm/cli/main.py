@@ -51,7 +51,7 @@ def main() -> None:
                     config.python_images[minor].rootfs_image, arch, pull=True
                 )
                 prepare_artifact(rootfs, "rootfs.ext4", container)
-                publish_profile(container, minor, kernel, rootfs)
+                publish_profile(container, "python", minor, kernel, rootfs)
         return
     for minor in versions:
         guest = configure_guest(config, minor, arch)
