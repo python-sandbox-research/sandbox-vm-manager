@@ -1,4 +1,4 @@
-use crate::execution::request::Request;
+use crate::domain::execution::Request;
 use lapin::message::Delivery;
 
 pub fn decode(delivery: &Delivery) -> Option<Request> {

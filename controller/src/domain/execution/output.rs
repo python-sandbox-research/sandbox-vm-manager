@@ -1,6 +1,6 @@
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Output {
     pub stdout: String,
@@ -9,14 +9,6 @@ pub struct Output {
 }
 
 impl Output {
-    pub fn failure(reason: &str) -> Self {
-        Self {
-            stdout: String::new(),
-            stderr: reason.into(),
-            exit_code: 126,
-        }
-    }
-
     pub fn valid(&self) -> bool {
         [&self.stdout, &self.stderr]
             .into_iter()

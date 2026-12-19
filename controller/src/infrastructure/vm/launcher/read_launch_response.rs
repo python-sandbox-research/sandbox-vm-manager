@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::execution::launch_response::LaunchResponse;
+use crate::infrastructure::vm::launcher::LaunchResponse;
 use std::io::{BufRead, BufReader, Read};
 
 pub fn read_launch_response(input: impl Read) -> Result<LaunchResponse, Error> {
