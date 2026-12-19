@@ -1,8 +1,8 @@
 import subprocess
 
-from guest.vm.config.config import Config
-from guest.vm.constants import FIRECRACKER
-from guest.vm.docker.run import run
+from build.guest.vm.config.config import Config
+from build.guest.vm.constants import FIRECRACKER
+from build.guest.vm.docker.run import run
 
 
 def check_firecracker(config: Config) -> None:

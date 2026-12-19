@@ -1,4 +1,4 @@
-from guest.vm.models.architecture import Architecture
+from build.guest.vm.models.architecture import Architecture
 
 
 def parse_architecture(value: str) -> Architecture:

@@ -4,7 +4,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from guest.init.main import BUSYBOX, main
+from build.guest.init.main import BUSYBOX, main
 
 
 class InitTests(unittest.TestCase):
@@ -15,9 +15,9 @@ class InitTests(unittest.TestCase):
         ]:
             with (
                 self.subTest(mounts=mounts),
-                patch("guest.init.main.Path.read_text", return_value=mounts),
-                patch("guest.init.main.subprocess.run") as run,
-                patch("guest.init.main.os.execv") as reboot,
+                patch("build.guest.init.main.Path.read_text", return_value=mounts),
+                patch("build.guest.init.main.subprocess.run") as run,
+                patch("build.guest.init.main.os.execv") as reboot,
             ):
                 main()
                 self.assertEqual(
@@ -30,10 +30,10 @@ class InitTests(unittest.TestCase):
         output = io.StringIO()
         with (
             patch(
-                "guest.init.main.subprocess.run",
+                "build.guest.init.main.subprocess.run",
                 side_effect=subprocess.CalledProcessError(1, ["mount"]),
             ),
-            patch("guest.init.main.os.execv") as reboot,
+            patch("build.guest.init.main.os.execv") as reboot,
             redirect_stdout(output),
             redirect_stderr(io.StringIO()),
         ):

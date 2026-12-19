@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from guest.vm.models.architecture import Architecture
+from build.guest.vm.models.architecture import Architecture
 
 
 @dataclass(frozen=True)

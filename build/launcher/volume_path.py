@@ -1,6 +1,6 @@
 import re
 
-from guest.vm.docker.run import run
+from build.guest.vm.docker.run import run
 
 
 def volume_path(name: str) -> str:

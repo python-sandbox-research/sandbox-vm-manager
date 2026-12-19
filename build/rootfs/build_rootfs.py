@@ -1,6 +1,6 @@
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.guest import Guest
 from build.rootfs.fingerprint import fingerprint
-from guest.vm.docker.run import run
-from guest.vm.models.guest import Guest
 
 
 def build_rootfs(guest: Guest, push: bool) -> None:

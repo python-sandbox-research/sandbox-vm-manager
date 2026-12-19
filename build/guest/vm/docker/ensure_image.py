@@ -1,8 +1,8 @@
 import re
 import subprocess
 
-from guest.vm.docker.run import run
-from guest.vm.models.architecture import Architecture
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.architecture import Architecture
 
 
 def ensure_image(reference: str, arch: Architecture, *, pull: bool = False) -> str:

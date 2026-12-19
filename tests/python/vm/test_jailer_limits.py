@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 
+from build.guest.vm.config.read_limit import read_limit
+from build.guest.vm.constants import ROOT
 from build.launcher.install import install
-from guest.vm.config.read_limit import read_limit
-from guest.vm.constants import ROOT
 
 
 class JailerLimitTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class JailerLimitTests(unittest.TestCase):
         settings = (ROOT / ".env").read_text()
         settings += "\nJAILER_MAX_FDS=96\nJAILER_MAX_FILE_SIZE_BYTES=8192\n"
         with (
-            patch("guest.vm.config.load_config.run", return_value=settings),
+            patch("build.guest.vm.config.load_config.run", return_value=settings),
             patch("build.launcher.install.check_firecracker"),
             patch("build.launcher.install.volume_path", return_value="/vm-data"),
             patch("build.launcher.install.run") as run,

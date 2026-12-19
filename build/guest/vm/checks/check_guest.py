@@ -1,11 +1,11 @@
 import subprocess
 
+from build.guest.vm.constants import FIRECRACKER
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.artifact import Artifact
+from build.guest.vm.models.boot_config import BootConfig
+from build.guest.vm.models.guest import Guest
 from build.rootfs.fingerprint import fingerprint
-from guest.vm.constants import FIRECRACKER
-from guest.vm.docker.run import run
-from guest.vm.models.artifact import Artifact
-from guest.vm.models.boot_config import BootConfig
-from guest.vm.models.guest import Guest
 
 
 def check_guest(guest: Guest, kernel: Artifact, rootfs: Artifact) -> None:

@@ -1,6 +1,6 @@
-from guest.vm.config.config import Config
-from guest.vm.docker.run import run
-from guest.vm.models.architecture import Architecture
+from build.guest.vm.config.config import Config
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.architecture import Architecture
 
 
 def build_kernel(config: Config, arch: Architecture, push: bool) -> None:

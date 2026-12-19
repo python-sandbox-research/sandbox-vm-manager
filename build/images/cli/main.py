@@ -1,13 +1,13 @@
 import argparse
 
+from build.guest.vm.cli.parse_architecture import parse_architecture
+from build.guest.vm.config.configure_guest import configure_guest
+from build.guest.vm.config.load_config import load_config
+from build.guest.vm.constants import PYTHON_VERSIONS
+from build.guest.vm.docker.run import run
 from build.images.cli.options import Options
 from build.kernel.build_kernel import build_kernel
 from build.rootfs.build_rootfs import build_rootfs
-from guest.vm.cli.parse_architecture import parse_architecture
-from guest.vm.config.configure_guest import configure_guest
-from guest.vm.config.load_config import load_config
-from guest.vm.constants import PYTHON_VERSIONS
-from guest.vm.docker.run import run
 
 
 def main() -> None:

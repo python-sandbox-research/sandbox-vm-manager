@@ -1,9 +1,9 @@
 import subprocess
 from pathlib import Path
 
-from guest.vm.constants import ROOT
-from guest.vm.docker.run import run
-from guest.vm.models.artifact import Artifact
+from build.guest.vm.constants import ROOT
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.artifact import Artifact
 
 
 def export_artifact(artifact: Artifact, archive: Path) -> None:

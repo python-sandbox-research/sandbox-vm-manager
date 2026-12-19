@@ -1,7 +1,7 @@
 import subprocess
 from typing import BinaryIO
 
-from guest.vm.constants import ROOT
+from build.guest.vm.constants import ROOT
 
 
 def run(

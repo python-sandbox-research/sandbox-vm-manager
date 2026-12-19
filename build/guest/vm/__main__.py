@@ -1,7 +1,7 @@
 import subprocess
 import sys
 
-from guest.vm.cli.main import main
+from build.guest.vm.cli.main import main
 
 if __name__ == "__main__":
     try:

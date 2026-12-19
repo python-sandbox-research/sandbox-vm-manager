@@ -3,9 +3,9 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from typing import Literal
 
-from guest.vm.artifacts.export_artifact import export_artifact
-from guest.vm.docker.run import run
-from guest.vm.models.artifact import Artifact
+from build.guest.vm.artifacts.export_artifact import export_artifact
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.artifact import Artifact
 
 
 def prepare_artifact(

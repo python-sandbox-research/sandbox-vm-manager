@@ -1,9 +1,9 @@
 from pathlib import Path
 from typing import Final
 
-from guest.vm.models.python_minor import PythonMinor
+from build.guest.vm.models.python_minor import PythonMinor
 
-ROOT: Final = Path(__file__).resolve().parents[2]
+ROOT: Final = Path(__file__).resolve().parents[3]
 COMPOSE: Final = ("docker", "compose")
 FIRECRACKER: Final = (
     *COMPOSE,

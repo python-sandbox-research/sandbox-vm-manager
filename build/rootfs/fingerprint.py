@@ -1,15 +1,15 @@
 import hashlib
 import json
 
-from guest.vm.constants import ROOT
-from guest.vm.models.guest import Guest
+from build.guest.vm.constants import ROOT
+from build.guest.vm.models.guest import Guest
 
 GUEST_SOURCES = (
     "build/rootfs/Dockerfile",
-    "guest/init/main.py",
-    "guest/check/main.py",
-    "guest/runner/main.py",
-    "guest/runner/execute.py",
+    "build/guest/init/main.py",
+    "build/guest/check/main.py",
+    "build/guest/runner/main.py",
+    "build/guest/runner/execute.py",
 )
 
 

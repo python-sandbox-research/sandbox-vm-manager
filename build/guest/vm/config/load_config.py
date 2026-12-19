@@ -1,10 +1,10 @@
-from guest.vm.config.config import Config
-from guest.vm.config.kernel_config import KernelConfig
-from guest.vm.config.python_image import PythonImage
-from guest.vm.config.read_limit import read_limit
-from guest.vm.config.read_setting import read_setting
-from guest.vm.constants import COMPOSE, PYTHON_VERSIONS
-from guest.vm.docker.run import run
+from build.guest.vm.config.config import Config
+from build.guest.vm.config.kernel_config import KernelConfig
+from build.guest.vm.config.python_image import PythonImage
+from build.guest.vm.config.read_limit import read_limit
+from build.guest.vm.config.read_setting import read_setting
+from build.guest.vm.constants import COMPOSE, PYTHON_VERSIONS
+from build.guest.vm.docker.run import run
 
 
 def load_config() -> Config:

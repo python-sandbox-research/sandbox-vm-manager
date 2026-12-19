@@ -1,22 +1,22 @@
 import argparse
 
-from guest.vm.artifacts.artifact_store import artifact_store
-from guest.vm.artifacts.prepare_artifact import prepare_artifact
-from guest.vm.artifacts.publish_profile import publish_profile
-from guest.vm.artifacts.resolve_artifact import resolve_artifact
-from guest.vm.checks.check_firecracker import check_firecracker
-from guest.vm.checks.check_guest import check_guest
-from guest.vm.cli.options import Options
-from guest.vm.cli.parse_architecture import parse_architecture
-from guest.vm.config.configure_guest import configure_guest
-from guest.vm.config.load_config import load_config
-from guest.vm.constants import PYTHON_VERSIONS
-from guest.vm.docker.run import run
+from build.guest.vm.artifacts.artifact_store import artifact_store
+from build.guest.vm.artifacts.prepare_artifact import prepare_artifact
+from build.guest.vm.artifacts.publish_profile import publish_profile
+from build.guest.vm.artifacts.resolve_artifact import resolve_artifact
+from build.guest.vm.checks.check_firecracker import check_firecracker
+from build.guest.vm.checks.check_guest import check_guest
+from build.guest.vm.cli.options import Options
+from build.guest.vm.cli.parse_architecture import parse_architecture
+from build.guest.vm.config.configure_guest import configure_guest
+from build.guest.vm.config.load_config import load_config
+from build.guest.vm.constants import PYTHON_VERSIONS
+from build.guest.vm.docker.run import run
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        prog="python3 -m guest.vm",
+        prog="python3 -m build.guest.vm",
         description="Prepare published OCI artifacts and check Python microVM boot.",
     )
     parser.add_argument("action", choices=("prepare", "check"))

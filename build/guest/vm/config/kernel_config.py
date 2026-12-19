@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import assert_never
 
-from guest.vm.models.architecture import Architecture
+from build.guest.vm.models.architecture import Architecture
 
 
 @dataclass(frozen=True)

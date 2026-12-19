@@ -1,10 +1,10 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from guest.vm.config.config import Config
-from guest.vm.docker.ensure_image import ensure_image
-from guest.vm.docker.run import run
-from guest.vm.models.architecture import Architecture
+from build.guest.vm.config.config import Config
+from build.guest.vm.docker.ensure_image import ensure_image
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.architecture import Architecture
 
 
 @contextmanager

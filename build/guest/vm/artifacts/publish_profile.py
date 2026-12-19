@@ -1,7 +1,7 @@
 import re
 
-from guest.vm.docker.run import run
-from guest.vm.models.artifact import Artifact
+from build.guest.vm.docker.run import run
+from build.guest.vm.models.artifact import Artifact
 
 
 def publish_profile(

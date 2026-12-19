@@ -1,9 +1,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from guest.vm.config.kernel_config import KernelConfig
-from guest.vm.config.python_image import PythonImage
-from guest.vm.models.python_minor import PythonMinor
+from build.guest.vm.config.kernel_config import KernelConfig
+from build.guest.vm.config.python_image import PythonImage
+from build.guest.vm.models.python_minor import PythonMinor
 
 
 @dataclass(frozen=True)

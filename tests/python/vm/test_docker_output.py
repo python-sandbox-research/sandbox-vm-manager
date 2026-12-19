@@ -1,7 +1,7 @@
 import sys
 import unittest
 
-from guest.vm.docker.run import run
+from build.guest.vm.docker.run import run
 
 
 class DockerOutputTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 
-from guest.vm.config.read_setting import read_setting
+from build.guest.vm.config.read_setting import read_setting
 
 
 def read_limit(environment: Mapping[str, str], name: str) -> int:
