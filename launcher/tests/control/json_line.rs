@@ -1,5 +1,5 @@
 use tokio::io::BufReader;
-use vm_launcher::launch_request::read_launch_request;
+use vm_launcher::infrastructure::control::read_launch_request;
 
 #[tokio::test]
 async fn reads_a_fragmented_json_request() {

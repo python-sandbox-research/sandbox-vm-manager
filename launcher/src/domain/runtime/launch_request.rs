@@ -1,6 +1,3 @@
-mod read_launch_request;
-
-pub use read_launch_request::read_launch_request;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -11,7 +8,7 @@ pub struct LaunchRequest {
 }
 
 impl LaunchRequest {
-    fn valid(&self) -> bool {
+    pub fn valid(&self) -> bool {
         [&self.language, &self.version].into_iter().all(|field| {
             field.len() <= 255
                 && field.starts_with(|c: char| c.is_ascii_alphanumeric())
