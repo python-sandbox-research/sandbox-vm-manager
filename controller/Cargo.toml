@@ -3,17 +3,34 @@ name = "vm-controller"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+autotests = false
+
+[[bin]]
+name = "vm-controller"
+path = "src/executor/main.rs"
+
+[[bin]]
+name = "vm-inbox-consumer"
+path = "src/inbox_consumer/main.rs"
+
+[[bin]]
+name = "vm-outbox-poller"
+path = "src/outbox_poller/main.rs"
+
+[[test]]
+name = "controller"
+path = "tests/main.rs"
 
 [dependencies]
 envy = "0.4.2"
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 lapin = { version = "4.13.0", default-features = false, features = ["tokio", "rustls--ring", "rustls-native-certs"] }
-sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-postgres", "runtime-tokio-rustls", "with-uuid"] }
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-postgres", "runtime-tokio-rustls", "with-uuid", "with-time"] }
 rustix.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11"
-tokio.workspace = true
+tokio = { workspace = true, features = ["signal"] }
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 
 [[bin]]

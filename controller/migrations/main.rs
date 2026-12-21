@@ -1,6 +1,6 @@
 use sea_orm::{ConnectionTrait, Database};
-use vm_controller::Error;
-use vm_controller::settings::DatabaseSettings;
+use vm_controller::error::Error;
+use vm_controller::settings::database_settings::DatabaseSettings;
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Error> {
