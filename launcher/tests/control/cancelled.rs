@@ -3,9 +3,9 @@ use std::time::Duration;
 use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::net::UnixStream;
 use tokio::time::timeout;
-use vm_launcher::Error;
-use vm_launcher::application::ports::LaunchControl;
-use vm_launcher::infrastructure::control::ControlSocket;
+use vm_launcher::error::Error;
+use vm_launcher::launches::application::ports::launch_control::LaunchControl;
+use vm_launcher::launches::presentation::control::control_socket::ControlSocket;
 
 #[tokio::test]
 async fn controller_disconnect_cancels_waiting_for_the_guest() -> Result<(), Error> {

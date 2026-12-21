@@ -1,34 +1,17 @@
 #[cfg(target_os = "linux")]
-use std::os::{fd::AsFd, unix::net::UnixStream};
+mod bootstrap;
+
 #[cfg(target_os = "linux")]
-use tokio::io::BufReader;
-use vm_launcher::Error;
+use bootstrap::bootstrap;
+use vm_launcher::error::Error;
 #[cfg(target_os = "linux")]
-use vm_launcher::{
-    application::{ports::LaunchControl, use_cases::LaunchMicroVm},
-    infrastructure::{
-        FileRuntimeProfiles,
-        control::{ControlSocket, read_launch_request},
-        firecracker::FirecrackerLauncher,
-    },
-};
+use vm_launcher::settings::jailer_limits::JailerLimits;
 
 #[cfg(target_os = "linux")]
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Error> {
-    let socket = UnixStream::from(std::io::stdin().as_fd().try_clone_to_owned()?);
-    socket.set_nonblocking(true)?;
-    let mut stream = BufReader::new(tokio::net::UnixStream::from_std(socket)?);
-    let launch = LaunchMicroVm {
-        profiles: FileRuntimeProfiles,
-        launcher: FirecrackerLauncher {
-            limits: envy::prefixed("JAILER_").from_env()?,
-        },
-    };
-    let request = read_launch_request(&mut stream).await?;
-    let mut control = ControlSocket { stream };
-    let outcome = launch.execute(&request, &mut control).await?;
-    control.finish(outcome).await
+    let limits: JailerLimits = envy::prefixed("JAILER_").from_env()?;
+    bootstrap(limits).await
 }
 
 #[cfg(not(target_os = "linux"))]

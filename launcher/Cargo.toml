@@ -3,6 +3,11 @@ name = "vm-launcher"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+autotests = false
+
+[[test]]
+name = "launcher"
+path = "tests/main.rs"
 
 [dependencies]
 serde.workspace = true

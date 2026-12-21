@@ -1,4 +1,4 @@
-use vm_launcher::infrastructure::control::read_launch_request;
+use vm_launcher::launches::presentation::control::read_launch_request::read_launch_request;
 
 #[tokio::test]
 async fn rejects_incomplete_oversized_and_invalid_requests() {
