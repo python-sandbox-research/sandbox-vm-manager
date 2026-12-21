@@ -39,11 +39,13 @@ impl LaunchControl<UnixStream> for ControlSocket {
                 result = guest => result?,
                 _ = self.stream.fill_buf() => return Err("Launch cancelled".into()),
             };
+            // send message to controller that guest vm is ready to communicate
             LaunchResponse::Ready { guest: &guest }
                 .send(self.stream.get_mut())
                 .await?;
         }
 
+        // wait for message from controller that he ended communication with microvm
         // The controller closes its write half after finishing the guest exchange.
         if !timeout(Duration::from_secs(10), self.stream.fill_buf())
             .await??

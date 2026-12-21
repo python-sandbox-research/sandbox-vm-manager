@@ -8,9 +8,21 @@ use tokio::net::{UnixListener, UnixStream};
 use tokio::time::timeout;
 
 pub struct MicroVm {
-    pub(super) process: ProcessHandle<TokioRuntime>,
-    pub(super) listener: UnixListener,
-    pub(super) jail: TempDir,
+    process: ProcessHandle<TokioRuntime>,
+    listener: UnixListener,
+    jail: TempDir,
+}
+
+pub fn micro_vm(
+    process: ProcessHandle<TokioRuntime>,
+    listener: UnixListener,
+    jail: TempDir,
+) -> MicroVm {
+    MicroVm {
+        process,
+        listener,
+        jail,
+    }
 }
 
 impl RunningVm<UnixStream> for MicroVm {

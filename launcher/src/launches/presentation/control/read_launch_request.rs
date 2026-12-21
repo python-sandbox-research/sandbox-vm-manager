@@ -17,6 +17,7 @@ struct LaunchRequest {
 pub async fn read_launch_request<R: AsyncBufRead + Unpin>(
     input: &mut R,
 ) -> Result<RuntimeId, Error> {
+    // read data from unix socket
     let mut line = Vec::new();
     let mut input = input.take(MAX_LINE_BYTES);
     timeout(Duration::from_secs(2), input.read_until(b'\n', &mut line)).await??;
@@ -26,6 +27,7 @@ pub async fn read_launch_request<R: AsyncBufRead + Unpin>(
             "Incomplete or oversized launch request",
         ));
     }
+    // then validate
     let request: LaunchRequest = serde_json::from_slice(&line)?;
     runtime_id(request.language, request.version)
         .map_err(|error| Error::new(ErrorKind::InvalidData, error))

@@ -17,6 +17,7 @@ impl<P: RuntimeProfiles, L: VmLauncher> LaunchMicroVm<P, L> {
         runtime: &RuntimeId,
         control: &mut impl LaunchControl<L::Guest>,
     ) -> Result<LaunchOutcome, ApplicationError> {
+        // load request profile
         let Some(profile) = self
             .profiles
             .load(runtime)
@@ -25,6 +26,7 @@ impl<P: RuntimeProfiles, L: VmLauncher> LaunchMicroVm<P, L> {
         else {
             return Ok(LaunchOutcome::UnsupportedRuntime);
         };
+        // launc guest instance
         let mut vm = self
             .launcher
             .start(&profile)
