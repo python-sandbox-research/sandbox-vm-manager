@@ -16,7 +16,7 @@ up: .postgres.env $(BROKER_ENV)
 	python3 -m build.guest.vm prepare all
 	$(COMPOSE) run --rm --no-deps -T binaries
 	python3 -m build.launcher start
-	$(COMPOSE) up -d --wait --force-recreate controller
+	$(COMPOSE) up -d --wait --force-recreate inbox-consumer controller outbox-poller
 
 test: up
 	python3 -m unittest discover -s tests/python

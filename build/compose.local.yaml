@@ -1,12 +1,15 @@
 services:
-  controller:
+  inbox-consumer: &messaging
     depends_on:
       rabbitmq:
         condition: service_healthy
+  outbox-poller: *messaging
   rabbitmq:
     image: ${RABBITMQ_IMAGE:?}
     hostname: rabbitmq
-    networks: [broker]
+    networks:
+      broker:
+        aliases: [vm-rabbitmq]
     environment:
       RABBITMQ_DEFAULT_USER: manager
       RABBITMQ_DEFAULT_PASS: ${LOCAL_BROKER_PASSWORD:?}

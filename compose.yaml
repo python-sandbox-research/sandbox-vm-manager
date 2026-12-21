@@ -56,7 +56,7 @@ services:
       - |
         cargo build --locked --workspace --bins
         install -s -D -m 755 /target/debug/vm-launcher /vm/bin/vm-launcher
-        install -s -m 755 /target/debug/vm-controller /target/debug/vm-migrate /services/
+        install -s -m 755 /target/debug/vm-controller /target/debug/vm-inbox-consumer /target/debug/vm-outbox-poller /target/debug/vm-migrate /services/
 
   postgres:
     <<: *postgres
@@ -77,13 +77,32 @@ services:
     volumes:
       - services:/opt/sandbox:ro
 
-  controller:
+  inbox-consumer: &messaging
     <<: *runtime
     networks: [broker, journal]
-    command: ["/opt/sandbox/vm-controller"]
+    command: ["/opt/sandbox/vm-inbox-consumer"]
+    stop_grace_period: 30s
     restart: unless-stopped
     environment:
       <<: *queues
+      VM_DATABASE_URL: postgres://vm_controller:${VM_POSTGRES_PASSWORD:-}@postgres/vm_manager
+    volumes:
+      - services:/opt/sandbox:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  outbox-poller:
+    <<: *messaging
+    command: ["/opt/sandbox/vm-outbox-poller"]
+
+  controller:
+    <<: *runtime
+    networks: [journal]
+    command: ["/opt/sandbox/vm-controller"]
+    stop_grace_period: 60s
+    restart: unless-stopped
+    environment:
       VM_DATABASE_URL: postgres://vm_controller:${VM_POSTGRES_PASSWORD:-}@postgres/vm_manager
     volumes:
       - services:/opt/sandbox:ro
