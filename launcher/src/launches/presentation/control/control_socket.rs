@@ -46,7 +46,6 @@ impl LaunchControl<UnixStream> for ControlSocket {
         }
 
         // wait for message from controller that he ended communication with microvm
-        // The controller closes its write half after finishing the guest exchange.
         if !timeout(Duration::from_secs(10), self.stream.fill_buf())
             .await??
             .is_empty()

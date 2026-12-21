@@ -33,7 +33,6 @@ impl<P: RuntimeProfiles, L: VmLauncher> LaunchMicroVm<P, L> {
             .await
             .map_err(ApplicationError::Start)?;
         let result = control.serve(vm.wait_for_guest()).await;
-        // A cancelled or failed session still owns a VM until stop completes.
         if let Err(error) = vm.stop().await {
             return Err(ApplicationError::Stop {
                 error,

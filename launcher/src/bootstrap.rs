@@ -8,7 +8,6 @@ use vm_launcher::launches::presentation::control::control_socket::ControlSocket;
 use vm_launcher::settings::jailer_limits::JailerLimits;
 
 pub async fn bootstrap(limits: JailerLimits) -> Result<(), Error> {
-    // systemd passes one accepted control connection on standard input.
     let socket = UnixStream::from(std::io::stdin().as_fd().try_clone_to_owned()?);
     socket.set_nonblocking(true)?;
     let mut control = ControlSocket {
